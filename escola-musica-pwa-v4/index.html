@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d2150" />
+  <meta name="description" content="Unlimited Escola de Música — Portal de alunos, mensalidades e acervo de aulas." />
+  <title>Unlimited Escola de Música — Entrar</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+
+  <link rel="stylesheet" href="./css/global.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <main class="auth-shell">
+    <!-- Hero Institucional -->
+    <section class="auth-hero" aria-label="Apresentação da Escola">
+      <img
+        src="./assets/logo-mark.png"
+        alt="Logo Unlimited Escola de Música"
+        class="auth-hero__logo"
+      />
+      <div class="brand-wordmark">
+        <span class="brand-wordmark__title">unlimited</span>
+        <span class="brand-wordmark__subtitle">Escola de Música</span>
+      </div>
+      <p class="auth-hero__tagline">
+        Acompanhe seus horários de aula, envie comprovantes de mensalidade e acesse exercícios e materiais compartilhados pelo seu professor.
+      </p>
+    </section>
+
+    <!-- Painel Exclusivo de Login e Recuperação -->
+    <section class="auth-panel" aria-label="Acesso à plataforma">
+      <div class="auth-card">
+        <!-- Formulário de Login -->
+        <div id="login-view">
+          <div class="mb-6">
+            <h1 class="text-xl font-bold text-brand">Entrar na Plataforma</h1>
+            <p class="text-sm text-muted mt-1">
+              Use o e-mail e a senha fornecidos pelo seu professor.
+            </p>
+          </div>
+
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="login-email">E-mail</label>
+              <input
+                id="login-email"
+                type="email"
+                class="form-input"
+                placeholder="voce@exemplo.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="login-password">Senha</label>
+              <input
+                id="login-password"
+                type="password"
+                class="form-input"
+                placeholder="Sua senha"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+
+            <button type="submit" id="login-submit-btn" class="btn btn-primary w-full mt-2">
+              Entrar no Aplicativo
+            </button>
+
+            <div class="mt-4" style="text-align: center;">
+              <button
+                type="button"
+                id="btn-show-reset"
+                class="text-sm font-semibold text-brand"
+                style="background: none; border: none; cursor: pointer;"
+              >
+                Esqueci minha senha
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Formulário de Recuperação de Senha -->
+        <div id="reset-view" class="hidden">
+          <div class="mb-6">
+            <h1 class="text-xl font-bold text-brand">Recuperar Senha</h1>
+            <p class="text-sm text-muted mt-1">
+              Informe seu e-mail cadastrado para receber o link de redefinição.
+            </p>
+          </div>
+
+          <form id="reset-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="reset-email">E-mail</label>
+              <input
+                id="reset-email"
+                type="email"
+                class="form-input"
+                placeholder="voce@exemplo.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <button type="submit" id="reset-submit-btn" class="btn btn-primary w-full mt-2">
+              Enviar Link de Recuperação
+            </button>
+
+            <div class="mt-4" style="text-align: center;">
+              <button
+                type="button"
+                id="btn-back-login"
+                class="text-sm font-semibold text-muted"
+                style="background: none; border: none; cursor: pointer;"
+              >
+                Voltar para o login
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Formulário de Nova Senha (após clicar no link do e-mail) -->
+        <div id="new-password-view" class="hidden">
+          <div class="mb-6">
+            <h1 class="text-xl font-bold text-brand">Definir Nova Senha</h1>
+            <p class="text-sm text-muted mt-1">
+              Escolha uma nova senha com pelo menos 6 caracteres.
+            </p>
+          </div>
+
+          <form id="new-password-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="new-password-input">Nova senha</label>
+              <input
+                id="new-password-input"
+                type="password"
+                class="form-input"
+                placeholder="Mínimo 6 caracteres"
+                minlength="6"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+
+            <button type="submit" id="new-password-btn" class="btn btn-primary w-full mt-2">
+              Salvar Nova Senha
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/auth.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

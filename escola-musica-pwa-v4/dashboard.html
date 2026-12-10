@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d2150" />
+  <title>Unlimited Escola de Música — Painel</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+
+  <link rel="stylesheet" href="./css/global.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Cabeçalho Fixo -->
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <div class="app-brand">
+        <img src="./assets/logo-mark.png" alt="Logo Unlimited" class="app-brand__icon" />
+        <div class="brand-wordmark">
+          <span class="brand-wordmark__title">unlimited</span>
+          <span class="brand-wordmark__subtitle">Escola de Música</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="text-right hidden sm:block">
+          <div id="header-user-name" class="text-sm font-semibold">Carregando...</div>
+          <div id="header-user-role" class="text-xs" style="opacity: 0.78;">—</div>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-ghost-light btn-sm">
+          Sair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container app-main">
+    <!-- Navegação Desktop (dinâmica conforme role) -->
+    <nav id="desktop-tabs" class="desktop-tabs" aria-label="Navegação principal"></nav>
+
+    <!-- ================================================================
+         VISÃO DO ALUNO / RESPONSÁVEL
+         ================================================================ -->
+    <div id="aluno-view" class="hidden">
+      <!-- Aba: Início & Mensalidades -->
+      <section id="aluno-tab-inicio" class="tab-panel">
+        <div class="card card--brand mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="badge" style="background: rgba(255,255,255,0.16); color: #fff;">
+                Dados da Matrícula
+              </span>
+              <h1 id="aluno-nome-title" class="text-2xl font-bold mt-2">Olá!</h1>
+              <p id="aluno-aula-info" class="text-sm mt-1" style="opacity: 0.86;">
+                Instrumento e horário em breve
+              </p>
+            </div>
+            <div class="text-right">
+              <div class="text-xs" style="opacity: 0.78;">Mensalidade base</div>
+              <div id="aluno-valor-base" class="text-xl font-bold">R$ 150,00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-brand">Minhas Mensalidades</h2>
+          <button type="button" id="aluno-refresh-pagamentos" class="btn btn-secondary btn-sm">
+            Atualizar
+          </button>
+        </div>
+
+        <div id="aluno-pagamentos-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- Aba: Exercícios / Acervo -->
+      <section id="aluno-tab-acervo" class="tab-panel hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-brand">Exercícios e Acervo</h2>
+            <p class="text-sm text-muted">Vídeos, partituras, cifras e áudios do seu instrumento.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="aluno-materiais-filtros" class="chip-group">
+              <button type="button" class="chip is-active" data-tipo="todos">Todos</button>
+              <button type="button" class="chip" data-tipo="video">Vídeos</button>
+              <button type="button" class="chip" data-tipo="pdf">PDFs / Cifras</button>
+              <button type="button" class="chip" data-tipo="audio">Áudios</button>
+            </div>
+            <button type="button" id="aluno-refresh-materiais" class="btn btn-secondary btn-sm">
+              Atualizar
+            </button>
+          </div>
+        </div>
+
+        <div id="aluno-materiais-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         VISÃO DO PROFESSOR (ADMINISTRADOR)
+         ================================================================ -->
+    <div id="professor-view" class="hidden">
+      <!-- Aba: Resumo / Validação Financeira -->
+      <section id="prof-tab-financeiro" class="tab-panel">
+        <!-- KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-card__label">Alunos Ativos</div>
+              <div id="kpi-total-alunos" class="kpi-card__value">0</div>
+              <div id="kpi-alunos-inativos" class="text-xs text-muted mt-1"></div>
+            </div>
+            <div class="kpi-card__icon">🎵</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-card__label">Aguardando OK</div>
+              <div id="kpi-em-analise" class="kpi-card__value">0</div>
+              <div id="kpi-em-analise-valor" class="text-xs text-muted mt-1">R$ 0,00</div>
+            </div>
+            <div class="kpi-card__icon">⏳</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-card__label">Pendentes</div>
+              <div id="kpi-pendentes" class="kpi-card__value">0</div>
+              <div id="kpi-pendentes-valor" class="text-xs text-muted mt-1">R$ 0,00</div>
+            </div>
+            <div class="kpi-card__icon">📄</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-card__label">Pagos</div>
+              <div id="kpi-pagos" class="kpi-card__value">0</div>
+              <div id="kpi-pagos-valor" class="text-xs text-muted mt-1">R$ 0,00</div>
+            </div>
+            <div class="kpi-card__icon">✅</div>
+          </div>
+        </div>
+
+        <!-- Filtros Financeiros -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="text-lg font-bold text-brand">Validação de Pagamentos</h2>
+            <button type="button" id="btn-config-pix" class="btn btn-secondary btn-sm">
+              Configurar Chave PIX
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="prof-filtro-mes" class="form-select" style="width: auto; min-width: 150px;" aria-label="Filtrar por mês">
+              <option value="todos">Todos os meses</option>
+            </select>
+            <div id="prof-pagamentos-filtros" class="chip-group">
+              <button type="button" class="chip is-active" data-status="todos">Todos</button>
+              <button type="button" class="chip" data-status="em_analise">Em Análise</button>
+              <button type="button" class="chip" data-status="pendente">Pendentes</button>
+              <button type="button" class="chip" data-status="pago">Pagos</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="prof-pagamentos-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- Aba: Gestão de Alunos -->
+      <section id="prof-tab-alunos" class="tab-panel hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-brand">Gestão de Alunos</h2>
+            <p class="text-sm text-muted">Cadastre, edite horários e gere mensalidades.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-gerar-cobrancas-lote" class="btn btn-secondary btn-sm">
+              Gerar Cobrança do Mês
+            </button>
+            <button type="button" id="btn-novo-aluno" class="btn btn-primary btn-sm">
+              + Novo Aluno
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <input
+            id="busca-alunos-input"
+            type="search"
+            class="form-input"
+            placeholder="Buscar aluno por nome ou instrumento..."
+          />
+        </div>
+
+        <div id="prof-alunos-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- Aba: Acervo de Aulas (Google Drive, YouTube + Câmera) -->
+      <section id="prof-tab-acervo" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <!-- Formulário de Publicação -->
+          <div class="card">
+            <h2 class="text-lg font-bold text-brand mb-1">Publicar Material no Acervo</h2>
+            <p class="text-xs text-muted mb-4">
+              Compartilhe links do Google Drive ou YouTube sem gastar espaço no Supabase, ou grave um vídeo curto na hora.
+            </p>
+
+            <form id="material-upload-form">
+              <div class="form-group">
+                <label class="form-label" for="material-titulo">Título da aula / arquivo</label>
+                <input
+                  id="material-titulo"
+                  type="text"
+                  class="form-input"
+                  placeholder="Ex.: Aquecimento vocal 5 min ou Cifra PDF"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="material-descricao">Descrição / Orientações</label>
+                <textarea
+                  id="material-descricao"
+                  class="form-textarea"
+                  placeholder="Como praticar em casa..."
+                ></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="form-group">
+                  <label class="form-label" for="material-instrumento">Instrumento</label>
+                  <select id="material-instrumento" class="form-select" required>
+                    <option value="Canto">Canto</option>
+                    <option value="Violão">Violão</option>
+                    <option value="Guitarra">Guitarra</option>
+                    <option value="Piano/Teclado">Piano / Teclado</option>
+                    <option value="Bateria">Bateria</option>
+                    <option value="Baixo">Contrabaixo</option>
+                    <option value="Todos">Todos os instrumentos</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="material-tipo">Tipo de arquivo</label>
+                  <select id="material-tipo" class="form-select" required>
+                    <option value="video">Vídeo</option>
+                    <option value="pdf">PDF / Partitura / Cifra</option>
+                    <option value="audio">Áudio / Playback</option>
+                    <option value="outro">Pasta / Outro arquivo</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="material-aluno">Destinatário</label>
+                <select id="material-aluno" class="form-select">
+                  <option value="">Público (todos desse instrumento)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="material-origem">Onde está o material?</label>
+                <select id="material-origem" class="form-select">
+                  <option value="drive">Google Drive ou YouTube (Recomendado)</option>
+                  <option value="storage">Enviar / Gravar vídeo curto agora</option>
+                </select>
+              </div>
+
+              <!-- Campo Google Drive / YouTube -->
+              <div id="material-drive-group" class="form-group">
+                <label class="form-label" for="material-drive-url">Link do Google Drive ou YouTube</label>
+                <input
+                  id="material-drive-url"
+                  type="url"
+                  class="form-input"
+                  placeholder="https://drive.google.com/... ou https://youtu.be/..."
+                />
+                <p class="text-xs text-muted mt-1">
+                  No Drive: <strong>Compartilhar → Qualquer pessoa com o link (Leitor)</strong>.
+                </p>
+              </div>
+
+              <!-- Campo Upload Direto / Câmera -->
+              <div id="material-storage-group" class="form-group hidden">
+                <label class="form-label" for="material-video">Vídeo (câmera ou galeria)</label>
+                <div class="upload-box">
+                  <input
+                    id="material-video"
+                    type="file"
+                    accept="video/*"
+                    capture="environment"
+                    class="w-full text-sm"
+                  />
+                </div>
+              </div>
+
+              <button type="submit" id="material-submit-btn" class="btn btn-primary w-full">
+                Publicar no Acervo
+              </button>
+            </form>
+          </div>
+
+          <!-- Lista de Materiais Publicados -->
+          <div class="lg:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h2 class="text-lg font-bold text-brand">Materiais Publicados</h2>
+              <div class="flex flex-wrap gap-2">
+                <input
+                  id="busca-materiais-input"
+                  type="search"
+                  class="form-input"
+                  style="width: auto; min-width: 190px;"
+                  placeholder="Buscar material..."
+                  aria-label="Buscar material publicado"
+                />
+                <select id="prof-materiais-instrumento" class="form-select" style="width: auto;" aria-label="Filtrar por instrumento">
+                  <option value="todos">Todos instrumentos</option>
+                  <option value="Canto">Canto</option>
+                  <option value="Violão">Violão</option>
+                  <option value="Guitarra">Guitarra</option>
+                  <option value="Piano/Teclado">Piano / Teclado</option>
+                  <option value="Bateria">Bateria</option>
+                  <option value="Baixo">Contrabaixo</option>
+                  <option value="Todos">Geral (Todos)</option>
+                </select>
+              </div>
+            </div>
+            <div id="prof-materiais-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================
+         ABA COMPARTILHADA: MEU PERFIL (ALUNO E PROFESSOR)
+         ================================================================ -->
+    <section id="tab-perfil" class="tab-panel hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-brand">Meu Perfil</h2>
+          <p class="text-sm text-muted">Atualize seus dados de contato e sua senha de acesso.</p>
+        </div>
+        <span id="perfil-role-badge" class="badge badge-brand">—</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <!-- Dados Pessoais -->
+        <div class="card">
+          <h3 class="text-base font-bold text-brand mb-4">Dados Pessoais</h3>
+          <form id="perfil-dados-form">
+            <div class="form-group">
+              <label class="form-label" for="perfil-email">E-mail de acesso</label>
+              <input id="perfil-email" type="email" class="form-input" readonly style="background: var(--slate-50); color: var(--slate-600);" />
+              <p class="text-xs text-muted mt-1">O e-mail é usado para login e recuperação de senha.</p>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="perfil-nome">Nome completo</label>
+              <input id="perfil-nome" type="text" class="form-input" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="perfil-telefone">WhatsApp / Telefone</label>
+              <input id="perfil-telefone" type="tel" class="form-input" placeholder="(00) 00000-0000" />
+            </div>
+
+            <div id="perfil-aluno-matricula" class="hidden mb-4" style="padding: 0.875rem; border-radius: var(--radius-lg); background: var(--slate-50); border: 1px solid var(--slate-200);"></div>
+
+            <button type="submit" id="perfil-dados-btn" class="btn btn-primary w-full">
+              Salvar Dados
+            </button>
+          </form>
+        </div>
+
+        <!-- Segurança e Senha -->
+        <div class="card">
+          <h3 class="text-base font-bold text-brand mb-1">Alterar Senha</h3>
+          <p class="text-xs text-muted mb-4">Escolha uma senha forte com pelo menos 6 caracteres.</p>
+
+          <form id="perfil-senha-form">
+            <div class="form-group">
+              <label class="form-label" for="perfil-nova-senha">Nova senha</label>
+              <input
+                id="perfil-nova-senha"
+                type="password"
+                class="form-input"
+                minlength="6"
+                autocomplete="new-password"
+                placeholder="Mínimo 6 caracteres"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="perfil-confirmar-senha">Confirmar nova senha</label>
+              <input
+                id="perfil-confirmar-senha"
+                type="password"
+                class="form-input"
+                minlength="6"
+                autocomplete="new-password"
+                placeholder="Repita a nova senha"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="flex items-center gap-2 text-sm text-muted" style="cursor: pointer;">
+                <input id="perfil-mostrar-senhas" type="checkbox" />
+                <span>Mostrar senhas</span>
+              </label>
+            </div>
+
+            <button type="submit" id="perfil-senha-btn" class="btn btn-primary w-full">
+              Alterar Senha
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navegação Inferior Mobile -->
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Menu inferior"></nav>
+
+  <!-- Modal Genérico Reutilizável -->
+  <div id="app-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-title" class="text-lg font-bold text-brand">Modal</h3>
+        <button type="button" id="modal-close-btn" class="btn btn-secondary btn-sm" aria-label="Fechar">
+          Fechar
+        </button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/auth.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
